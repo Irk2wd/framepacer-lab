@@ -1,0 +1,29 @@
+name: 帧时间结果异常
+description: 提供最小的模拟输入和预期结果
+title: "[指标] "
+body:
+  - type: textarea
+    id: sample
+    attributes:
+      label: 最小 CSV 样例
+      description: 只填人工构造的帧时间。不要复制设备日志或用户信息。
+      render: csv
+      placeholder: |
+        frame_ms
+        10
+        30
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: 目标帧率与版本
+      placeholder: 60 FPS · v1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际结果、预期和计算依据
+    validations:
+      required: true
