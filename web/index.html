@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在本地对比两份帧时间 CSV，定位连续超时帧，检查 FPS 与 P99 的变化。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:">
+<title>FramePacer Lab · 帧时间对比</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="./"><img width="32" height="32" alt="" src="./mark.svg">FramePacer <span>Lab</span></a>
+  <nav><button id="explain" class="plain">指标说明</button><a href="https://github.com/Irk2wd/framepacer-lab">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1>帧时间对比</h1><p id="subtitle">两次采样 · 文件只在本机处理</p></div>
+    <div class="actions">
+      <button id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5"/></svg>导入 CSV</button>
+      <button id="export" class="solid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M3 18v3h18v-3"/></svg>导出报告</button>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="tabs" role="group" aria-label="模拟数据">
+      <button id="spikes" aria-pressed="true">局部卡顿</button>
+      <button id="tuned" aria-pressed="false">平滑优化</button>
+    </div>
+    <button id="swap" title="交换基准与对照">⇄　交换 A / B</button>
+    <label class="target">目标帧率
+      <select id="target" aria-label="目标帧率">
+        <option>30</option><option>45</option><option selected>60</option>
+        <option>90</option><option>120</option><option>144</option><option>165</option><option>240</option>
+      </select> FPS
+    </label>
+  </div>
+  <section class="metrics" id="metrics" aria-label="B 与 A 的指标对比"></section>
+  <div class="plots">
+    <section class="plot panel">
+      <div class="row"><h2>逐帧耗时 <small>ms</small></h2><button class="compact" id="zoom">放大选区</button></div>
+      <div class="legend">
+        <span><i class="key a"></i><b id="nameA"></b></span>
+        <span><i class="key b"></i><b id="nameB"></b></span>
+        <span><i class="key limit"></i><b id="budget"></b></span>
+      </div>
+      <div id="graph" tabindex="0" role="group" aria-label="帧时间折线图，使用左右方向键逐帧查看，按 Home 或 End 跳至边界">
+        <svg id="chart" aria-hidden="true"></svg>
+      </div>
+      <div id="readout" aria-live="polite"></div>
+    </section>
+    <section class="panel ranking">
+      <div class="row"><h2>连续超时区间 <small>B</small></h2><span id="count"></span></div>
+      <p>按累计超时排序，点击定位峰值</p>
+      <div id="spans"></div>
+    </section>
+  </div>
+  <section id="verdict" class="row panel" aria-live="polite">
+    <strong id="status"></strong><p id="detail"></p>
+    <a href="https://github.com/Irk2wd/framepacer-lab/wiki/Metrics">判定规则 ↗</a>
+  </section>
+  <footer><span>FramePacer Lab · 横轴为帧序号，不代表两次采样的同一时刻</span><a href="./samples/baseline.csv" download>下载 CSV 示例 ↓</a></footer>
+</main>
+<dialog id="loader">
+  <form id="upload-form">
+    <div class="row"><h2>导入帧时间</h2><button class="plain close" type="button" aria-label="关闭导入">✕</button></div>
+    <p>选择一份或两份本地 CSV。未选择的一侧保留当前数据，文件不会上传。</p>
+    <label>A　基准数据<input id="fileA" type="file" accept=".csv,.txt,.tsv"></label>
+    <label>B　对照数据<input id="fileB" type="file" accept=".csv,.txt,.tsv"></label>
+    <p>推荐列名 <code>frame_ms</code> 或 <code>MsBetweenPresents</code>，单位为毫秒。也支持每行一个数。每份最多 8 MiB、12 万帧。</p>
+    <p id="error" role="alert"></p>
+    <button class="solid" id="apply" type="submit">开始对比</button>
+  </form>
+</dialog>
+<dialog id="glossary">
+  <div class="row"><h2>怎样读这份报告</h2><button class="plain close" aria-label="关闭说明">✕</button></div>
+  <dl>
+    <dt>平均 FPS ↑</dt><dd>总帧数除以总秒数。两帧分别用时 10 和 30 ms，结果为 2 ÷ 0.04 = 50 FPS。</dd>
+    <dt>1% Low ↑</dt><dd>取最慢的 1% 帧，帧数向上取整。用这些帧数除以它们的总秒数。</dd>
+    <dt>P99 帧时间 ↓</dt><dd>将耗时从小到大排列，取第 ⌈0.99 × 帧数⌉ 个值。样本很少时，它可能就是最大值。</dd>
+    <dt>超时帧占比 ↓</dt><dd>单帧耗时大于 1000 ÷ 目标 FPS 的帧占比。连续超时的帧组成一个区间，累计超时只加超出预算的部分。</dd>
+    <dt>回退判定</dt><dd>B 的平均 FPS 比 A 下降超过 5%，或者 P99 增加超过 10%，即提示回退。这个示例规则独立于目标帧率，正式项目应按测量噪声设定。</dd>
+  </dl>
+</dialog>
+<noscript>请启用 JavaScript 以在浏览器中进行本地计算。</noscript>
+</body>
+</html>
