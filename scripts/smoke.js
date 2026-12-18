@@ -6,6 +6,10 @@ import { serve } from './server.js';
 const server = await serve();
 let browser;
 try {
+  const url = 'http://127.0.0.1:' + server.address().port;
+  assert.equal((await fetch(url + '/samples/spikes.csv')).status, 200);
+  assert.equal((await fetch(url + '/src/unknown.js')).status, 404);
+  assert.equal((await fetch(url + '/cli.js')).status, 404);
   browser = await chromium.launch({channel:'chrome', headless:true});
   const page = await browser.newPage({viewport:{width:1440,height:960}});
   page.setDefaultTimeout(8000);
@@ -13,7 +17,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const text = id => page.locator('#' + id).innerText();
   const upload = csv => page.setInputFiles('#fileB', {name:'data.csv', mimeType:'text/csv',buffer:Buffer.from(csv)});
-  await page.goto('http://127.0.0.1:' + server.address().port);
+  await page.goto(url);
   await page.waitForSelector('#spans button');
   assert.equal(await text('status'), '检测到回退');
   assert.match(await text('metrics'), /76\.36/);

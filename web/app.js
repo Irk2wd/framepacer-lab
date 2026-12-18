@@ -35,7 +35,7 @@ function metric(name, key, unit, lowerIsBetter) {
   const card = label('article', '', 'metric');
   const pair = label('div', 'A  ' + a.toFixed(2) + (key === 'overPercent' ? '%' : ''));
   pair.append(label('em', delta, style));
-  card.append(label('h2', name), label('strong', b.toFixed(2)), label('small', unit), pair);
+  card.append(label('h2', 'B · ' + name), label('strong', b.toFixed(2)), label('small', unit), pair);
   return card;
 }
 

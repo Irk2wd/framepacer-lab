@@ -62,9 +62,10 @@ jobs:
           SCENE: ${{ inputs.scene || 'tuned' }}
         run: |
           echo "$GITHUB_SHA" > dist/site/revision.txt
-          node cli.js dist/site/samples/baseline.csv "dist/site/samples/$SCENE.csv" --json > dist/report.json
-          node cli.js --demo "$SCENE" >> "$GITHUB_STEP_SUMMARY"
-          node cli.js --demo "$SCENE" --gate
+          samples=(dist/site/samples/baseline.csv "dist/site/samples/$SCENE.csv")
+          node cli.js "${samples[@]}" --json > dist/report.json
+          node cli.js "${samples[@]}" >> "$GITHUB_STEP_SUMMARY"
+          node cli.js "${samples[@]}" --gate
       - name: Keep the evidence even if checks fail
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
