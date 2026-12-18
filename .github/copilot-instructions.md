@@ -1,0 +1,1 @@
+Read AGENTS.md before starting. Keep metric definitions and regression thresholds consistent between the browser and CLI. Prefer Node built-ins. Tests should state both the expected result and the boundary case they cover. Report any check you could not run.

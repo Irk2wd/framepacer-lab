@@ -1,0 +1,18 @@
+{
+  "name": "framepacer-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local frame-time analysis in the browser and on the command line.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.js",
+    "start": "node scripts/serve.js",
+    "report": "node cli.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
