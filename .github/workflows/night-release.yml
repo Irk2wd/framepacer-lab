@@ -1,0 +1,57 @@
+name: Night Bridge Release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Night Bridge CI 链接中 /runs/ 后面的数字'
+        required: true
+        type: string
+      operation:
+        description: 'check 仅核对，publish 复核后公开发布 v2.4.1'
+        type: choice
+        options: [check, publish]
+        default: check
+        required: true
+
+permissions: {}
+concurrency:
+  group: night-bridge-release
+  cancel-in-progress: false
+env:
+  GH_REPO: ${{ github.repository }}
+  RUN_ID: ${{ inputs.run_id }}
+  OPERATION: ${{ inputs.operation }}
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the package, issue history and branch tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 night/release.py
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: write
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Recheck the exact package and publish it without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 night/release.py

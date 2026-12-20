@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜桥 · __TITLE__</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1424;color:#e9eefb;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:auto;padding:clamp(14px,4vw,38px)}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid #344259}header strong{font-weight:650;letter-spacing:2px}a{color:#a9dded;text-underline-offset:3px}small,p{color:#acbdd4}
+h1{font-weight:620;letter-spacing:.02em;font-size:clamp(23px,4vw,35px);margin:22px 0 2px}p{margin:5px 0 15px}
+button{font:inherit;color:#dfebff;background:#1a2b45;border:1px solid #3b5375;padding:6px 12px;border-radius:7px;cursor:pointer}button[aria-pressed=true],button:hover{background:#f9bf87;border-color:#f9bf87;color:#222237}
+nav{justify-content:start;margin:13px 0 16px}
+#frame{display:block;width:100%;border-radius:11px;image-rendering:pixelated}
+section{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(210px,1fr);align-items:stretch;gap:16px}
+article{background:#16233a;border:1px solid #273b54;padding:18px;border-radius:11px}article p{font-size:14px;margin:7px 0}
+#duration{font-size:36px;font-weight:580;letter-spacing:-1px}#status{color:#79dfc4}
+#clip{margin-top:12px;width:100%;display:block;image-rendering:pixelated;border-radius:4px}
+input{accent-color:#ffc589;width:100%;margin:15px 0}output{font:16px Consolas,monospace;color:#ffcb9a}footer{color:#acc2df;font:13px/1.7 Consolas,monospace;overflow-wrap:anywhere;padding:15px 0;border-top:1px solid #344259}
+@media(max-width:710px){section{grid-template-columns:1fr}button{font-size:13px}#clip{max-height:140px;object-fit:contain}}
+</style>
+<main>
+<header><strong>NIGHT BRIDGE　/　夜桥</strong><a href="https://github.com/Irk2wd/framepacer-lab/wiki/Night-Scene-Check">复测手册 ↗</a></header>
+<h1>城市夜景 · __TITLE__</h1>
+<p>在同一段移动镜头里，观察第 12 秒的细栏杆是否突然消失或变黑。</p>
+<nav id="modes" aria-label="采样设置"></nav>
+<section><div>
+<canvas id="frame" width="480" height="270" aria-label="桥上移动镜头"></canvas>
+<input type="range" min="0" max="39" value="20" aria-label="选择画面" id="seek">
+<div class="line"><div class="line"><button id="play">播放</button><button id="jump">定位 12 秒</button><button id="next">下一帧</button></div>
+<output id="time" for="seek">12.00 s</output></div>
+</div>
+<article><small>模型 P95　/　预算 16.7 ms</small>
+<div id="duration"></div><strong id="status"></strong>
+<p>画质由人复核。下图是中央 100 像素的同步放大。</p>
+<canvas width="100" height="62" id="clip" aria-label="栏杆局部放大"></canvas>
+<p><a id="csv">下载帧时间 CSV</a>　<a href="report.json">构建记录</a></p>
+</article></section>
+<p>画面来自 C++ CPU 渲染器。40 帧覆盖 11.00 至 12.95 秒，按 20 帧每秒回放。耗时由采样开销模型生成，不能代表实际显卡性能。</p>
+<footer id="identity"></footer>
+</main>
+<script>
+const data = __REPORT__;
+const byId = id => document.getElementById(id);
+const timer = byId('seek');
+const frame = byId('frame').getContext('2d');
+const clip = byId('clip').getContext('2d');
+const sheet = new Image();
+let tick;
+function draw(){
+  const i=Number(timer.value), x=(i%8)*480, y=Math.floor(i/8)*270;
+  if(sheet.complete && sheet.naturalWidth){
+    frame.drawImage(sheet,x,y,480,270,0,0,480,270);
+    clip.drawImage(sheet,x+190,y+174,100,62,0,0,100,62);
+  }
+  byId('time').textContent=(11+i/20).toFixed(2)+' s';
+}
+function stop(){clearInterval(tick); tick=null; byId('play').textContent='播放'}
+function advance(){timer.value=(Number(timer.value)+1)%40; draw()}
+function choose(name){
+  const cost=data.choices[name];
+  sheet.src=name+'.png';
+  byId('csv').href=name+'.csv';byId('csv').download=name+'.csv';
+  byId('duration').textContent=cost.toFixed(1)+' ms';
+  const status=byId('status');
+  status.textContent=cost>data.budget_ms?'超出预算':'预算通过 · 请看画面';
+  status.style.color=cost>data.budget_ms?'#ff9e89':'#79dfc4';
+  for (const b of byId('modes').children) b.setAttribute('aria-pressed',String(b.value===name));
+}
+byId('identity').textContent='RUN '+data.run+'    /    COMMIT '+data.commit;
+sheet.onload=draw;
+for(const [mode,title] of Object.entries({Full:'问题版 · Full',Point:'RC1 · Point',Coverage:'RC2 · Coverage'})){
+  if(!(mode in data.choices))continue;
+  const button=document.createElement('button');
+  button.textContent=title;button.value=mode;button.onclick=()=>choose(mode);
+  byId('modes').append(button);
+}
+choose(data.mode);
+timer.oninput=()=>{stop();draw()};
+byId('next').onclick=()=>{stop();advance()};
+byId('play').onclick=()=>{if(tick){stop();return}tick=setInterval(advance,50);byId('play').textContent='暂停'};
+byId('jump').onclick=()=>{stop();timer.value=20;draw()};
+</script></html>
