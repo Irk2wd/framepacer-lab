@@ -2,7 +2,7 @@ name: Verify and deliver
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', '!v2.4.1'] # The Night Bridge exercise has a separate release workflow.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -76,6 +76,12 @@ jobs:
             dist/screen-*.png
             dist/site/revision.txt
           retention-days: 14
+      - name: Render the interactive Night Bridge comparison
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cmake -S night -B build/night -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/night --config Release
+          python3 night/build_report.py build/night/NightBridge dist/site/night --gallery
       - name: Prepare Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

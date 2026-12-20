@@ -1,5 +1,15 @@
 # FramePacer Lab
 
+## 从任务分配到版本发布 · 夜桥 v2.4.1
+
+周五要交付一个中画质补丁。耗时有预算，桥栏杆也得看得清。用同一个 GitHub 账户，先做项目经理定范围，再做渲染工程师交包，最后回到项目经理验收。
+
+**[按角色开始实操](docs/night-bridge.md)** · [先看画面](https://irk2wd.github.io/framepacer-lab/night/) · [夜景复测手册](https://github.com/Irk2wd/framepacer-lab/wiki/Night-Scene-Check) · [本版任务](https://github.com/Irk2wd/framepacer-lab/milestone/2)
+
+这里的 C++ 渲染器实际绘制 40 帧 CPU 画面，帧耗时来自可复现的教学模型。完成练习才会由仓库所有者手动发布 Windows 候选包。原有分析器和历史版本仍可独立使用。
+
+## 帧时间分析器
+
 [![跨平台测试与部署](https://github.com/Irk2wd/framepacer-lab/actions/workflows/pipeline.yml/badge.svg?branch=main&event=push)](https://github.com/Irk2wd/framepacer-lab/actions/workflows/pipeline.yml)
 [![CodeQL](https://github.com/Irk2wd/framepacer-lab/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Irk2wd/framepacer-lab/actions/workflows/security.yml)
 

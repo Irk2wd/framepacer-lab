@@ -1,0 +1,8 @@
+Night Bridge · Windows x64 便携包
+
+把整个 ZIP 解压到同一个文件夹，直接打开 index.html。用「定位 12 秒」和「下一帧」观察栏杆。
+报告显示的是模型帧耗时。画面由这个包中的 C++ 渲染器在构建时实际逐帧绘制。
+在 PowerShell 中执行下面的命令，可以重新导出 40 帧 RGB 数据（480 × 270，按行排列）。
+.\NightBridge.exe current replay.rgb
+CSV 可以导入 FramePacer Lab。网址 https://irk2wd.github.io/framepacer-lab/
+报告里的 Run ID、提交号必须与验收记录一致。核对散列值时选中下载到的内层 ZIP。
